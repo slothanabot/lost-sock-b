@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Funniest Lost Sock Status Update (account B).
 
-Writes one line to $MAKEFUN_OUTPUT_DIR/entry.txt,
-or /output/entry.txt when the variable is unset.
-Gate: UTF-8 text, 1-120 characters, not only whitespace, one line.
+Leaves one line in $MAKEFUN_OUTPUT_DIR/entry.txt,
+or in /output/entry.txt when the variable is not set.
+That line must be UTF-8 text, one line only, 1-120 characters,
+not blank, and with no control characters anywhere.
 
-The joke: a status update from a small, anxious sock: day 47 behind the
-dryer, its only company a lone glove and an old coin. The dryer and the
-missing partner, twisted into a farewell note.
+The bit: a status note from a small, nervous sock — day 47 behind the
+dryer, kept company only by a lone glove and an old coin. The dryer
+and the missing partner, folded into a goodbye note.
 """
 
 import os
@@ -15,15 +16,20 @@ import os
 LINE = "Day 47 behind the dryer. Found a single glove and a 2019 coin. Tell my partner the matching days are over."
 
 
+def fail(message: str) -> None:
+    """Stop the run with a short explanation of what went wrong."""
+    raise SystemExit(message)
+
+
 def build_line() -> str:
     """Return the line, validated as a single in-range line."""
     line = LINE.strip()
     if not line or "\n" in line or "\r" in line:
-        raise SystemExit("entry must be one non-empty line")
+        fail("entry must be one non-empty line")
     if any(ord(ch) < 32 for ch in line):
-        raise SystemExit("entry must not contain control characters")
+        fail("entry must not contain control characters")
     if not 1 <= len(line) <= 120:
-        raise SystemExit(f"entry is {len(line)} chars, must be 1-120")
+        fail(f"entry is {len(line)} chars, must be 1-120")
     return line
 
 
